@@ -3,7 +3,23 @@
 let a9Mode=false,a9User=null,a9Current='dash',a9Hist=[],a9HistError='',a9GridMode={equipment:true,storage:true},a9MediaEpoch=0;
 const a9Menus=[['dash','대시보드'],['overview','금형 관리'],['equipment','설비 관리'],['warehouse','창고 관리'],['history','이동 이력'],['review','예외 작업'],['import','일괄 등록'],['qr','QR 관리'],['accounts','계정 관리'],['settings','시스템 설정'],['profile','내 정보']];
 const a9Button=(text,fn)=>{const b=el('button',text,'secondary');b.type='button';b.onclick=fn;return b;};
-function a9Nav(){const n=$('a9Nav');n.replaceChildren();for(const [k,t] of a9Menus){const b=a9Button(t+(k==='review'&&adm?.open.filter(x=>x.review_required).length?' ('+adm.open.filter(x=>x.review_required).length+')':''),()=>a9Go(k));b.dataset.a9=k;b.setAttribute('aria-current',k===a9Current?'page':'false');n.append(b);}}
+const a9MobileMedia=window.matchMedia('(max-width: 760px)');
+const a9Groups=[['assets','자산 관리',['overview','equipment','warehouse']],['operations','운영 관리',['history','review','import','qr']],['system','시스템 관리',['accounts','settings','profile']]];
+let a9Expanded=null;
+function a9Nav(){
+  const n=$('a9Nav');n.replaceChildren();
+  const count=adm?.open.filter(x=>x.review_required).length||0;
+  const make=(k,t)=>{const b=a9Button(t+(k==='review'&&count?' ('+count+')':''),()=>{a9Expanded=null;a9Go(k);});b.dataset.a9=k;b.setAttribute('aria-current',k===a9Current?'page':'false');return b;};
+  if(!a9MobileMedia.matches){for(const [k,t] of a9Menus)n.append(make(k,t));return;}
+  const active=a9Groups.find(g=>g[2].includes(a9Current)||(a9Current==='locations'&&g[0]==='assets'))?.[0];
+  const top=el('div',undefined,'a9-mobile-top');top.append(make('dash','대시보드'));
+  for(const [id,label,keys] of a9Groups){const b=a9Button(label+(id==='operations'&&count?' ('+count+')':'')+' ▾',()=>{a9Expanded=a9Expanded===id?null:id;a9Nav();});b.setAttribute('aria-expanded',String(a9Expanded===id));b.setAttribute('aria-controls','a9MobileSub');if(active===id)b.classList.add('a9-group-active');top.append(b);}
+  n.append(top);const group=a9Groups.find(g=>g[0]===a9Expanded);if(group){const sub=el('div',undefined,'a9-mobile-sub');sub.id='a9MobileSub';for(const k of group[2])sub.append(make(k,a9Menus.find(m=>m[0]===k)[1]));n.append(sub);}
+  if(active){const label=el('div',a9Current==='locations'?'위치 마스터 관리':a9Menus.find(m=>m[0]===a9Current)?.[1]||'','a9-mobile-current');n.append(label);}
+}
+const a9ResponsiveNav=()=>{a9Expanded=null;if(a9Mode)a9Nav();};
+if(a9MobileMedia.addEventListener)a9MobileMedia.addEventListener('change',a9ResponsiveNav);else a9MobileMedia.addListener(a9ResponsiveNav);
+
 function a9Go(v,scroll=true){if(!admAllowed())return;a9Mode=true;a9Current=v;document.body.classList.add('a9-admin');$('a9Side').hidden=false;workShow(v==='qr'?'qr':v==='profile'?'profile':'admin',scroll);if(!['qr','profile'].includes(v)){admTab(v);if(!adm||admDirty){if(!busy&&!admBusy&&!moveLocked)$('adminReload').click();}else if(v==='dash')a9Dashboard();}a9Nav();}
 $('a9Worker').onclick=()=>{a9Mode=false;document.body.classList.remove('a9-admin');$('a9Side').hidden=true;workShow('home');};$('a9Logout').onclick=()=>$('logout').click();
 const a9OldShow=workShow;workShow=function(v,scroll=true){if(v==='admin'&&!a9Mode&&admAllowed()){a9Go('dash',scroll);return;}a9OldShow(v,scroll);};

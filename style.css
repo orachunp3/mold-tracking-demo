@@ -16,3 +16,26 @@ select{display:block;width:100%;border:1px solid #aab9c8;border-radius:7px;paddi
 /* v0.9 admin workspace */
 body.a9-admin .wrap{max-width:1500px}body.a9-admin #dashboard{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px;align-items:start;padding-bottom:18px}body.a9-admin #dashboard>section{grid-column:2;grid-row:auto;min-width:0}body.a9-admin #a9Side{grid-column:1;grid-row:1 / span 5;position:sticky;top:12px;background:#fff;border:1px solid #dce4ec;border-radius:12px;padding:12px;display:grid;gap:8px}#a9Nav{display:grid;gap:5px}#a9Nav button{text-align:left;background:#eef3f8;color:#173d65;font-size:14px}#a9Nav button[aria-current=page]{background:#245b91;color:white}#a9Side strong{padding:10px}body.a9-admin #workNav{display:none!important}.a9-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.a9-stat{text-align:left;background:#eef4fa;color:#173d65}.a9-stat strong{display:block;font-size:24px;margin-top:5px}.a9-charts{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}.a9-bar{display:grid;grid-template-columns:90px 1fr 50px;align-items:center;gap:8px;margin:8px 0;font-size:13px}.a9-track{display:flex;background:#e6edf5;height:14px;border-radius:4px;overflow:hidden}.a9-track span{display:block;height:100%}.a9-images{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}.a9-images img{width:100%;aspect-ratio:4/3;object-fit:contain;background:#f1f5f9;border-radius:8px}.a9-images figure{margin:0}.a9-images button{width:100%}#a9MoldFormBox,#a9ProductBox{border:1px solid #dce4ec;border-radius:8px;padding:14px;margin:12px 0}#a9MoldFormBox summary,#a9ProductBox summary{font-weight:700;cursor:pointer}#a9EqView,#a9WhView{margin-top:14px}#a9Side button{min-height:42px}.a9-row-actions{display:flex;gap:4px}.a9-row-actions button{font-size:12px;padding:6px;min-height:34px}@media(max-width:760px){body.a9-admin #dashboard{display:block}body.a9-admin #a9Side{position:static;margin-bottom:12px}#a9Nav{grid-template-columns:repeat(2,minmax(0,1fr))}.a9-charts{grid-template-columns:1fr}}@media print{#a9Side{display:none!important}body.a9-admin #dashboard{display:block}}
 .a9-loc-row{display:grid;grid-template-columns:1fr 1fr 1fr auto;align-items:center;gap:8px;padding:8px;border-bottom:1px solid #dce4ec}.a9-loc-row button{min-height:38px;padding:8px}.a9-loc-row span{overflow-wrap:anywhere}body.a9-admin #dashboard>section{grid-row:1}body.a9-admin #dashboard>#verifyPanel{grid-row:2}
+
+/* v0.9.2: desktop retains original sidebar; mobile grouped sticky navigation */
+#homePanel>.bar{align-items:center;margin-bottom:16px;gap:12px}
+#homePanel>.bar h2{margin:0}
+#homePanel #reload{flex:0 0 auto;font-size:14px;padding:10px 12px}
+#homePanel .home-summary{gap:10px;margin-top:0}
+#homePanel .work-summary-card{min-height:88px;padding:12px 8px;min-width:0}
+@media(max-width:760px){
+ body.a9-admin #dashboard{display:block;padding-bottom:18px}
+ body.a9-admin #a9Side{position:sticky;top:0;z-index:25;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px;margin:0 0 14px;box-shadow:0 3px 12px #173d651a}
+ body.a9-admin #a9Side strong{padding:3px;font-size:13px}
+ body.a9-admin #a9Worker{margin-left:auto}
+ body.a9-admin #a9Side>button{font-size:12px;padding:6px 9px;min-height:42px}
+ body.a9-admin #a9Nav{display:block;flex:1 1 100%;min-width:0;order:3}
+ .a9-mobile-top,.a9-mobile-sub{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+ .a9-mobile-sub{margin-top:6px;grid-template-columns:repeat(auto-fit,minmax(65px,1fr))}
+ #a9Nav .a9-mobile-top button,#a9Nav .a9-mobile-sub button{padding:7px 2px;text-align:center;font-size:12px;min-width:0;min-height:44px;overflow-wrap:anywhere}
+ #a9Nav .a9-group-active,#a9Nav button[aria-expanded=true]{background:#245b91;color:#fff}
+ .a9-mobile-current{font-size:12px;color:#52677c;padding:5px 3px 0}
+ #homePanel .home-summary{gap:8px}
+}
+@media(max-width:360px){#homePanel>.bar{flex-wrap:wrap}#homePanel .work-summary-card strong{font-size:17px}}
+@media print{body.a9-admin #a9Side{display:none!important}}
