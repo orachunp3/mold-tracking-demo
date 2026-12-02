@@ -37,8 +37,40 @@ function renderQrControls(){clearQr();const allowed=['manager','admin'].includes
 function fillTargets(){const items=qrItems($('qrKind').value);$('qrTarget').replaceChildren();for(const item of items){const o=document.createElement('option');o.value=item.id;o.textContent=`${item.code} · ${item.detail}`;$('qrTarget').append(o);} $('qrCount').textContent=`선택 분류 ${items.length}개`;}
 let issuedItems=[];
 function clearQr(){issuedItems=[];$('exportTools').hidden=true;$('exportStatus').textContent='';$('batchResults').hidden=true;$('batchRows').replaceChildren();$('batchSummary').textContent='';$('qrLabels').replaceChildren();$('qrPrint').hidden=true;$('scanResult').textContent='';$('scanText').value='';}
-function makeCanvas(payload){const qr=new MoldQRCode(-1,MoldQRError.M);qr.addData(payload);qr.make();const n=qr.getModuleCount(), scale=5;const c=document.createElement('canvas');c.width=c.height=(n+8)*scale;c.setAttribute('aria-label','QR 코드');const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle='#000';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(qr.isDark(y,x))ctx.fillRect((x+4)*scale,(y+4)*scale,scale,scale);return c;}
-function issue(items){if(!snapshot||!['manager','admin'].includes(snapshot.role))return;issuedItems=items.slice();$('exportTools').hidden=!items.length;$('qrLabels').replaceChildren();for(const item of items){const payload=`MT1:${item.type}:${item.id}`;const box=document.createElement('article');box.className='qr-label';const title=document.createElement('strong');title.textContent=item.code;const detail=document.createElement('small');detail.textContent=item.detail;const canvas=makeCanvas(payload);const buttons=document.createElement('div');buttons.className='qr-actions';const download=document.createElement('button');download.textContent='PNG 저장';download.className='secondary';download.onclick=()=>{const a=document.createElement('a');a.download=`QR_${item.type}_${item.id}.png`;a.href=canvas.toDataURL('image/png');a.click();};const test=document.createElement('button');test.textContent='인식값 테스트';test.className='secondary';test.onclick=()=>{$('scanText').value=payload;lookupQr(payload);$('scanResult').scrollIntoView({block:'center'});};buttons.append(download,test);box.append(title,detail,canvas,buttons);$('qrLabels').append(box);} $('qrPrint').hidden=!items.length;$('qrCount').textContent=`발행 ${items.length}개`;}
+// QR label: color is outside the original four-module white quiet zone.
+const QR_LABEL_STYLES={M:{name:'금형 / MOLD',color:'#1565C0'},E:{name:'설비 / EQUIPMENT',color:'#D32F2F'},L:{name:'로케이션 / LOCATION',color:'#2E7D32'}};
+function qrLabelStyle(item){
+  if(item.type==='M')return QR_LABEL_STYLES.M;
+  const loc=snapshot?.locations.get(item.id);
+  if(!loc)throw Error('QR 위치 분류를 확인할 수 없습니다. 데이터를 다시 조회하세요.');
+  return loc.kind==='equipment'?QR_LABEL_STYLES.E:QR_LABEL_STYLES.L;
+}
+function makeCanvas(payload,item){
+  if(!item||payload!==`MT1:${item.type}:${item.id}`)throw Error('QR 발행 대상 불일치');
+  const style=qrLabelStyle(item),qr=new MoldQRCode(-1,MoldQRError.M);
+  qr.addData(payload);qr.make();
+  const n=qr.getModuleCount(),scale=10,q=(n+8)*scale,frame=8,pad=12,head=54,foot=86;
+  const c=document.createElement('canvas');c.width=q+2*(frame+pad);c.height=c.width+head+foot;
+  c.setAttribute('aria-label',style.name+' '+item.code+' QR');
+  const ctx=c.getContext('2d');ctx.fillStyle=style.color;ctx.fillRect(0,0,c.width,c.height);
+  ctx.fillStyle='#fff';ctx.fillRect(frame,frame,c.width-2*frame,c.height-2*frame);
+  ctx.fillStyle=style.color;ctx.fillRect(frame,frame,c.width-2*frame,head);
+  const text=(value,y,max,size,min,color,weight='600')=>{
+    let str=String(value??'');ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=color;
+    const font=z=>{ctx.font=`${weight} ${z}px Arial, "Noto Sans KR", sans-serif`;};font(size);
+    while(size>min&&ctx.measureText(str).width>max)font(--size);
+    if(ctx.measureText(str).width>max){let chars=Array.from(str);while(chars.length&&ctx.measureText(chars.join('')+'…').width>max)chars.pop();str=chars.join('')+'…';}
+    ctx.fillText(str,c.width/2,y);
+  };
+  text(style.name,frame+head/2,c.width-2*(frame+pad),24,14,'#fff','700');
+  const x=frame+pad,y=frame+head+pad;
+  ctx.fillStyle='#000';for(let j=0;j<n;j++)for(let i=0;i<n;i++)if(qr.isDark(j,i))ctx.fillRect(x+(i+4)*scale,y+(j+4)*scale,scale,scale);
+  const bottom=y+q+pad;
+  text(item.code,bottom+18,c.width-2*(frame+pad),30,16,'#172b42','700');
+  text(item.detail,bottom+50,c.width-2*(frame+pad),20,12,'#334155','500');
+  return c;
+}
+function issue(items){if(!snapshot||!['manager','admin'].includes(snapshot.role))return;issuedItems=items.slice();$('exportTools').hidden=!items.length;$('qrLabels').replaceChildren();for(const item of items){const payload=`MT1:${item.type}:${item.id}`;const box=document.createElement('article');box.className='qr-label';const title=document.createElement('strong');title.textContent=item.code;const detail=document.createElement('small');detail.textContent=item.detail;const canvas=makeCanvas(payload,item);const buttons=document.createElement('div');buttons.className='qr-actions';const download=document.createElement('button');download.textContent='PNG 저장';download.className='secondary';download.onclick=()=>{const a=document.createElement('a');a.download=`QR_${item.type}_${item.id}.png`;a.href=canvas.toDataURL('image/png');a.click();};const test=document.createElement('button');test.textContent='인식값 테스트';test.className='secondary';test.onclick=()=>{$('scanText').value=payload;lookupQr(payload);$('scanResult').scrollIntoView({block:'center'});};buttons.append(download,test);box.append(title,detail,canvas,buttons);$('qrLabels').append(box);} $('qrPrint').hidden=!items.length;$('qrCount').textContent=`발행 ${items.length}개`;}
 $('qrKind').addEventListener('change',()=>{clearQr();fillTargets();});
 $('qrMake').onclick=()=>{try{issue(qrItems($('qrKind').value).filter(x=>x.id===$('qrTarget').value));}catch(e){status('QR 발행 오류: '+e.message,true);}};
 $('qrAll').onclick=()=>{try{issue([...qrItems('M'),...qrItems('E'),...qrItems('L')]);}catch(e){status('QR 발행 오류: '+e.message,true);}};

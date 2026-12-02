@@ -39,3 +39,15 @@ body.a9-admin .wrap{max-width:1500px}body.a9-admin #dashboard{display:grid;grid-
 }
 @media(max-width:360px){#homePanel>.bar{flex-wrap:wrap}#homePanel .work-summary-card strong{font-size:17px}}
 @media print{body.a9-admin #a9Side{display:none!important}}
+
+/* Color QR artwork is part of the raster itself, not a CSS background. */
+.qr-label canvas{width:min(100%,220px);height:auto;aspect-ratio:auto;image-rendering:auto}
+@media print{
+ body.a9-admin #dashboard{display:block!important;padding:0!important}
+ #qrPanel:not([hidden]){display:block!important;overflow:visible!important}
+ #qrControls>*:not(#qrLabels){display:none!important}
+ #qrLabels{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:4mm;margin:0}
+ #qrLabels .qr-label{border:0;padding:1mm;margin:0;break-inside:avoid;page-break-inside:avoid;min-width:0}
+ #qrLabels .qr-label>strong,#qrLabels .qr-label>small{display:none!important}
+ #qrLabels .qr-label canvas{width:49mm;max-width:100%;height:auto;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
