@@ -56,3 +56,41 @@ body.a9-admin .wrap{max-width:1500px}body.a9-admin #dashboard{display:grid;grid-
 .work-tile.capacity-full{border:2px solid #b73e3e!important;}
 #locationGenerator[hidden],#adminCapacityTypeLabel[hidden],#adminCapacityNumberLabel[hidden]{display:none!important;}
 #adminCapacityInfo{overflow-wrap:anywhere;}
+
+/* v0.9.3.1: screen-only spacing and recent history table */
+@media screen {
+ .ui-action-group{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;min-width:0;margin:10px 0;}
+ .ui-action-group>button{min-width:0;max-width:100%;overflow-wrap:anywhere;}
+ #detailBody{min-width:0;}
+ #detailBody>.ui-action-group{margin:16px 0 0;}
+ #detailBody>button:not(.work-list-row){margin:0 8px 8px 0;max-width:100%;overflow-wrap:anywhere;}
+ #detailBody .work-list-row{margin:8px 0;}
+ #dashboard .bar{flex-wrap:wrap;gap:10px 12px;}
+ #dashboard .bar>button{max-width:100%;min-width:0;overflow-wrap:anywhere;}
+ #dashboard .bar+.bar{margin-top:12px;}
+ #dashboard .admin-nav,#dashboard .move-buttons,#dashboard .view-tools{gap:10px;}
+ #dashboard .work-grid,#dashboard .a9-stats,#dashboard .home-summary{gap:10px;}
+ #dashboard .a9-row-actions{gap:8px;}
+ #a9Nav{gap:8px;}
+ #a9Side{gap:8px!important;}
+ #a9ProductBox .ui-action-group{margin-top:12px;}
+ #a9Recent{width:100%;max-width:100%;min-width:0;}
+ #a9Recent .a9-recent-hint{margin:0 0 8px;line-height:1.4;}
+ .a9-recent-scroll{display:block;width:100%;max-width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;border:1px solid #dce4ec;border-radius:8px;-webkit-overflow-scrolling:touch;}
+ .a9-recent-scroll:focus-visible{outline:2px solid #245b91;outline-offset:2px;}
+ .a9-recent-table{width:100%;min-width:max-content;border-collapse:collapse;white-space:nowrap;font-size:14px;}
+ #adminPanel .a9-recent-table th{position:static;}
+ .a9-recent-table th,.a9-recent-table td{white-space:nowrap;padding:10px 12px;text-align:left;vertical-align:middle;}
+ .a9-recent-table tr:last-child td{border-bottom:0;}
+ .a9-recent-table tbody tr:nth-child(even){background:#f8fafc;}
+ .a9-recent-table td:first-child{font-weight:600;}
+ @media(max-width:760px){
+  .a9-mobile-top,.a9-mobile-sub{gap:8px;}
+  #a9Nav .a9-mobile-top button,#a9Nav .a9-mobile-sub button{padding:7px 3px;}
+  #dashboard .bar{gap:8px;}
+  #detailBody>.ui-action-group{gap:8px;}
+  #detailBody>.ui-action-group>button{padding:10px 12px;min-height:44px;}
+  .a9-recent-table{font-size:13px;}
+  .a9-recent-table th,.a9-recent-table td{padding:10px;}
+ }
+}
