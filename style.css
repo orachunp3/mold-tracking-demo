@@ -51,3 +51,8 @@ body.a9-admin .wrap{max-width:1500px}body.a9-admin #dashboard{display:grid;grid-
  #qrLabels .qr-label>strong,#qrLabels .qr-label>small{display:none!important}
  #qrLabels .qr-label canvas{width:49mm;max-width:100%;height:auto;print-color-adjust:exact;-webkit-print-color-adjust:exact}
 }
+
+/* v0.9.3 capacity: preserve QR print styling; explicit full state. */
+.work-tile.capacity-full{border:2px solid #b73e3e!important;}
+#locationGenerator[hidden],#adminCapacityTypeLabel[hidden],#adminCapacityNumberLabel[hidden]{display:none!important;}
+#adminCapacityInfo{overflow-wrap:anywhere;}

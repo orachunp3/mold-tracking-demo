@@ -1,7 +1,7 @@
 'use strict';
 // Uses authenticated RPCs in DB v1.0. No direct writes to tables.
 let movePendingRows=[],moveTx=null,moveLocked=false,moveReady=false,moveStream=null,moveGeneration=0;
-const moveErrors={MOLD_NOT_FOUND:'등록되지 않았거나 비활성화된 금형입니다.',LOCATION_NOT_FOUND:'등록되지 않았거나 비활성화된 위치입니다.',ALREADY_PENDING:'다른 작업자가 이미 이동 중입니다.',REVIEW_REQUIRED:'관리자 실물 확인이 필요한 금형입니다.',SOURCE_INACTIVE:'출발 위치가 비활성 상태입니다.',SOURCE_CHANGED:'출발 위치가 변경되었습니다. 관리자에게 확인하세요.',SAME_LOCATION:'출발 위치와 목적지가 같습니다.',EQUIPMENT_OCCUPIED:'해당 설비에 다른 금형이 투입되어 있습니다. 다른 목적지를 스캔하세요.',EXPIRED:'대기 시간이 초과되었습니다. 관리자 확인이 필요합니다.',CANCELLED:'이미 취소된 작업입니다.',COMPLETED:'이미 완료된 작업입니다.',NOT_PENDING:'대기 중인 작업이 아닙니다.',TRANSACTION_NOT_FOUND:'작업을 찾을 수 없습니다.',ACCESS_DENIED:'접근 권한이 없습니다.'};
+const moveErrors={MOLD_NOT_FOUND:'등록되지 않았거나 비활성화된 금형입니다.',LOCATION_NOT_FOUND:'등록되지 않았거나 비활성화된 위치입니다.',ALREADY_PENDING:'다른 작업자가 이미 이동 중입니다.',REVIEW_REQUIRED:'관리자 실물 확인이 필요한 금형입니다.',SOURCE_INACTIVE:'출발 위치가 비활성 상태입니다.',SOURCE_CHANGED:'출발 위치가 변경되었습니다. 관리자에게 확인하세요.',SAME_LOCATION:'출발 위치와 목적지가 같습니다.',EQUIPMENT_OCCUPIED:'해당 설비에 다른 금형이 투입되어 있습니다. 다른 목적지를 스캔하세요.',LOCATION_FULL:'해당 로케이션의 최대 적재 수량에 도달했습니다. 이동 대기는 유지되며 다른 목적지를 스캔할 수 있습니다.',EXPIRED:'대기 시간이 초과되었습니다. 관리자 확인이 필요합니다.',CANCELLED:'이미 취소된 작업입니다.',COMPLETED:'이미 완료된 작업입니다.',NOT_PENDING:'대기 중인 작업이 아닙니다.',TRANSACTION_NOT_FOUND:'작업을 찾을 수 없습니다.',ACCESS_DENIED:'접근 권한이 없습니다.'};
 function moveMessage(s,error=false){$('moveResult').textContent=s;$('moveResult').classList.toggle('error',error);}
 function moveTime(s){return s?new Date(s).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',hour12:false}):'—';}
 let moveAudio=null;
